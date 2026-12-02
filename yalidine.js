@@ -108,24 +108,13 @@ function saveSettings(settings) {
 }
 
 function calculateShipping(wilayaName, isStopdesk = false) {
-  // Normalize wilaya name
-  let rate = YALIDINE_RATES[wilayaName];
-  if (!rate) {
-    // Try fuzzy match
-    const clean = wilayaName.toLowerCase();
-    for (const key of Object.keys(YALIDINE_RATES)) {
-      if (clean.includes(key.toLowerCase()) || key.toLowerCase().includes(clean)) {
-        rate = YALIDINE_RATES[key];
-        break;
-      }
-    }
+  // Stopdesk (استلام من المكتب) is FREE (0 دج) across all 69 wilayas
+  if (isStopdesk) {
+    return 0;
   }
 
-  if (!rate) {
-    return isStopdesk ? 650 : 800; // default average
-  }
-
-  return isStopdesk ? rate.stopdesk : rate.domicile;
+  // Domicile (للمنزل) = flat 200 DA for ALL wilayas
+  return 200;
 }
 
 // Send Parcel to Yalidine API

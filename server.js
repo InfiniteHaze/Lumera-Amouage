@@ -234,7 +234,7 @@ const server = http.createServer(async (req, res) => {
       if (b_field_address && b_field_address.trim() !== '') {
         console.warn(`[SECURITY] Honeypot triggered from IP: ${clientIP}`);
         // Return fake success to confuse bots
-        return sendJSON(res, 201, { success: true, order: { orderRef: `LUM-${Date.now()}`, perfumes: [], totalPrice: 2800, deliveryType: 'domicile' } });
+        return sendJSON(res, 201, { success: true, order: { orderRef: `LUM-${Date.now()}`, perfumes: [], totalPrice: 4800, deliveryType: 'domicile' } });
       }
 
       // ─── Security Layer 3: Timing Check (< 2s from page load = bot) ───
@@ -242,7 +242,7 @@ const server = http.createServer(async (req, res) => {
         const elapsed = Date.now() - _loadTime;
         if (elapsed < 2000) {
           console.warn(`[SECURITY] Form submitted too fast (${elapsed}ms) from IP: ${clientIP}`);
-          return sendJSON(res, 201, { success: true, order: { orderRef: `LUM-${Date.now()}`, perfumes: [], totalPrice: 2800, deliveryType: 'domicile' } });
+          return sendJSON(res, 201, { success: true, order: { orderRef: `LUM-${Date.now()}`, perfumes: [], totalPrice: 4800, deliveryType: 'domicile' } });
         }
       }
 
@@ -276,7 +276,7 @@ const server = http.createServer(async (req, res) => {
 
       const isStopdesk = deliveryType === 'stopdesk';
       const shippingPrice = Yalidine.calculateShipping(wilaya, isStopdesk);
-      const packPrice = 2800;
+      const packPrice = 4800;
       const totalPrice = packPrice + shippingPrice;
 
       const order = DB.createOrder({

@@ -1,15 +1,11 @@
-// Lumera Parfum — Secure Order App Logic & Custom Bottle Picker
+// Lumera Parfum — Secure Order App Logic (Fixed Amouage Trio Pack)
 (function () {
   'use strict';
 
-  let perfumes = [];
   let wilayas = [];
   let deliveryType = 'domicile';
-  let currentShippingPrice = 700;
-  const packPrice = 2800;
-
-  // Selected perfumes state for slots 1, 2, 3
-  const selectedPerfumes = [null, null, null];
+  let currentShippingPrice = 0; // Stopdesk is free by default
+  const packPrice = 4800;
 
   // ═══════════════════════════════════════════
   // DOM REFS
@@ -19,17 +15,12 @@
   const customerPhone   = document.getElementById('customerPhone');
   const wilayaSelect    = document.getElementById('wilayaSelect');
   const baladiaSelect   = document.getElementById('baladiaSelect');
-  const addressInput    = document.getElementById('addressInput');
   const customBaladiaGroup = document.getElementById('customBaladiaGroup');
   const customBaladiaInput = document.getElementById('customBaladiaInput');
 
   const perfumeSlot1 = document.getElementById('perfumeSlot1');
   const perfumeSlot2 = document.getElementById('perfumeSlot2');
   const perfumeSlot3 = document.getElementById('perfumeSlot3');
-
-  const pickerSlot1 = document.getElementById('pickerSlot1');
-  const pickerSlot2 = document.getElementById('pickerSlot2');
-  const pickerSlot3 = document.getElementById('pickerSlot3');
 
   const deliveryHomeBtn    = document.getElementById('deliveryHomeBtn');
   const deliveryStopdeskBtn = document.getElementById('deliveryStopdeskBtn');
@@ -63,26 +54,17 @@
   async function init() {
     setupListeners();
     setupFaq();
-    await Promise.all([loadPerfumes(), loadWilayas()]);
+    await loadWilayas();
+    // Set default perfume values (fixed trio)
+    if (perfumeSlot1) perfumeSlot1.value = 'Reflection Man (Amouage)';
+    if (perfumeSlot2) perfumeSlot2.value = 'Purpose (Amouage)';
+    if (perfumeSlot3) perfumeSlot3.value = 'Decision (Amouage)';
     calculateAndUpdateTotals();
   }
 
   // ═══════════════════════════════════════════
   // DATA LOADING
   // ═══════════════════════════════════════════
-  async function loadPerfumes() {
-    try {
-      const res = await fetch('/api/perfumes');
-      const data = await res.json();
-      if (data.success && Array.isArray(data.perfumes)) {
-        perfumes = data.perfumes;
-        initCustomPickers();
-      }
-    } catch (e) {
-      console.error('[Lumera] Failed to load perfumes:', e.message);
-    }
-  }
-
   async function loadWilayas() {
     try {
       const res = await fetch('/api/wilayas');
@@ -94,137 +76,6 @@
     } catch (e) {
       console.error('[Lumera] Failed to load wilayas:', e.message);
     }
-  }
-
-  // ═══════════════════════════════════════════
-  // CUSTOM PERFUME PICKERS WITH BOTTLE IMAGES
-  // ═══════════════════════════════════════════
-  function initCustomPickers() {
-    const pickerEls = [pickerSlot1, pickerSlot2, pickerSlot3];
-    const hiddenInputs = [perfumeSlot1, perfumeSlot2, perfumeSlot3];
-
-    // Default favorites (Sauvage, Aventus, Baccarat Rouge 540)
-    const defaultIds = [17, 18, 21];
-
-    pickerEls.forEach((pickerContainer, slotIdx) => {
-      if (!pickerContainer) return;
-
-      const defaultPerfume = perfumes.find(p => p.id === defaultIds[slotIdx]) || perfumes[slotIdx] || perfumes[0];
-      selectedPerfumes[slotIdx] = defaultPerfume;
-      if (hiddenInputs[slotIdx] && defaultPerfume) {
-        hiddenInputs[slotIdx].value = `${defaultPerfume.name} (${defaultPerfume.brand})`;
-      }
-
-      renderPickerUI(pickerContainer, slotIdx);
-    });
-
-    // Close all open dropdowns on outside click
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.perfume-picker')) {
-        document.querySelectorAll('.perfume-picker.open').forEach(p => p.classList.remove('open'));
-      }
-    });
-  }
-
-  function renderPickerUI(container, slotIdx) {
-    const current = selectedPerfumes[slotIdx];
-    const hiddenInput = [perfumeSlot1, perfumeSlot2, perfumeSlot3][slotIdx];
-
-    container.innerHTML = `
-      <div class="perfume-picker-btn" role="button" tabindex="0" aria-haspopup="listbox">
-        <div class="picker-left">
-          <img src="${current ? (current.image || '/assets/bottles/' + current.id + '.jpg') : '/assets/bottle-gold.jpg'}"
-               alt="${current ? escapeHtml(current.name) : 'Perfume bottle'}"
-               class="picker-bottle-img"
-               onerror="this.src='/assets/bottle-gold.jpg'">
-          <div class="picker-info">
-            <span class="picker-perfume-name">${current ? escapeHtml(current.name) : 'Select Fragrance'}</span>
-            <span class="picker-perfume-brand">${current ? escapeHtml(current.brand + ' · ' + (current.category || 'Luxury')) : 'Click to choose'}</span>
-          </div>
-        </div>
-        <span class="picker-chevron">▼</span>
-      </div>
-
-      <div class="perfume-dropdown-menu">
-        <div class="perfume-search-box">
-          <input type="text" class="perfume-search-input" placeholder="🔍 Search perfume or brand (English)..." autocomplete="off">
-        </div>
-        <div class="perfume-options-list" role="listbox">
-          ${renderOptionsList(perfumes, current)}
-        </div>
-      </div>
-    `;
-
-    const triggerBtn = container.querySelector('.perfume-picker-btn');
-    const searchInput = container.querySelector('.perfume-search-input');
-    const optionsContainer = container.querySelector('.perfume-options-list');
-
-    // Toggle dropdown
-    triggerBtn.addEventListener('click', e => {
-      e.stopPropagation();
-      const isOpen = container.classList.contains('open');
-      // Close other pickers
-      document.querySelectorAll('.perfume-picker.open').forEach(p => {
-        if (p !== container) p.classList.remove('open');
-      });
-      container.classList.toggle('open');
-      if (!isOpen) {
-        setTimeout(() => searchInput.focus(), 50);
-      }
-    });
-
-    // Filter perfumes in search input
-    searchInput.addEventListener('input', e => {
-      const query = e.target.value.toLowerCase().trim();
-      const filtered = perfumes.filter(p =>
-        p.name.toLowerCase().includes(query) ||
-        p.brand.toLowerCase().includes(query) ||
-        (p.category && p.category.toLowerCase().includes(query)) ||
-        (p.notes && p.notes.toLowerCase().includes(query))
-      );
-      optionsContainer.innerHTML = renderOptionsList(filtered, selectedPerfumes[slotIdx]);
-      attachOptionClickListeners();
-    });
-
-    function attachOptionClickListeners() {
-      optionsContainer.querySelectorAll('.perfume-option-item').forEach(itemEl => {
-        itemEl.addEventListener('click', e => {
-          e.stopPropagation();
-          const perfumeId = Number(itemEl.dataset.id);
-          const chosen = perfumes.find(p => p.id === perfumeId);
-          if (chosen) {
-            selectedPerfumes[slotIdx] = chosen;
-            if (hiddenInput) {
-              hiddenInput.value = `${chosen.name} (${chosen.brand})`;
-            }
-            container.classList.remove('open');
-            renderPickerUI(container, slotIdx);
-          }
-        });
-      });
-    }
-
-    attachOptionClickListeners();
-  }
-
-  function renderOptionsList(list, currentSelected) {
-    if (!list.length) {
-      return `<div style="padding:16px; text-align:center; color:var(--mist); font-size:12px;">No perfumes found.</div>`;
-    }
-    return list.map(p => {
-      const isSel = currentSelected && currentSelected.id === p.id;
-      const imgPath = p.image || `/assets/bottles/${p.id}.jpg`;
-      return `
-        <div class="perfume-option-item ${isSel ? 'selected' : ''}" data-id="${p.id}" role="option">
-          <img src="${imgPath}" alt="${escapeHtml(p.name)}" class="opt-bottle-img" onerror="this.src='/assets/bottle-gold.jpg'" loading="lazy">
-          <div class="opt-details">
-            <div class="opt-title">${escapeHtml(p.name)}</div>
-            <div class="opt-subtitle">${escapeHtml(p.brand)}${p.notes ? ' · ' + escapeHtml(p.notes) : ''}</div>
-          </div>
-          <span class="opt-badge">${escapeHtml(p.category || 'Luxury')}</span>
-        </div>
-      `;
-    }).join('');
   }
 
   // ═══════════════════════════════════════════
@@ -424,7 +275,6 @@
     const p1 = perfumeSlot1 ? perfumeSlot1.value : '';
     const p2 = perfumeSlot2 ? perfumeSlot2.value : '';
     const p3 = perfumeSlot3 ? perfumeSlot3.value : '';
-    const address = addressInput ? addressInput.value.trim() : '';
 
     if (!name || name.length < 2) {
       showAlert('يرجى إدخال الاسم الكامل (حرفين على الأقل)');
@@ -467,7 +317,6 @@
           phone: phone,
           wilaya: wilaya,
           baladia: baladia,
-          address: address,
           perfumes: [p1, p2, p3],
           deliveryType: deliveryType,
           b_field_address: honeypot ? honeypot.value : '',
@@ -509,16 +358,16 @@
         .join('');
     }
     if (modalFinalPrice) {
-      modalFinalPrice.innerHTML = `<bdi dir="ltr">${order.totalPrice || order.packPrice || 2800} دج</bdi>`;
+      modalFinalPrice.innerHTML = `<bdi dir="ltr">${order.totalPrice || order.packPrice || 4800} دج</bdi>`;
     }
 
     if (whatsappConfirmBtn) {
       const message = encodeURIComponent(
-        `السلام عليكم، قمت بطلب باك 3 عطور لوميرا الفاخرة.\n` +
+        `السلام عليكم، قمت بطلب باك 3 عطور أمواج الفاخرة.\n` +
         `رقم الطلب : ${order.orderRef}\n` +
         `الاسم : ${order.customerName}\n` +
         `الولاية : ${order.wilaya}\n` +
-        `المبلغ الإجمالي : ${order.totalPrice || 2800} دج\n` +
+        `المبلغ الإجمالي : ${order.totalPrice || 4800} دج\n` +
         `العطور : ${(order.perfumes || []).join(' + ')}\n` +
         `أرغب في تأكيد طلبي وشحنه في أقرب وقت. شكراً!`
       );
@@ -533,8 +382,8 @@
       orderRef: 'LUM-' + Math.floor(100000 + Math.random() * 900000),
       customerName: customerName.value || 'Client',
       wilaya: wilayaSelect.value || '16 - Alger',
-      perfumes: ['Pack 3 Parfums Lumera'],
-      totalPrice: 2800
+      perfumes: ['Reflection Man (Amouage)', 'Purpose (Amouage)', 'Decision (Amouage)'],
+      totalPrice: 4800
     });
   }
 

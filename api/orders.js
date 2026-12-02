@@ -31,7 +31,7 @@ module.exports = async (req, res) => {
       if (b_field_address && b_field_address.trim() !== '') {
         return res.status(201).json({
           success: true,
-          order: { orderRef: `LUM-${Date.now()}`, perfumes: [], totalPrice: 2800, deliveryType: 'domicile' }
+          order: { orderRef: `LUM-${Date.now()}`, perfumes: [], totalPrice: 4800, deliveryType: 'domicile' }
         });
       }
 
@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
       if (_loadTime && typeof _loadTime === 'number' && Date.now() - _loadTime < 2000) {
         return res.status(201).json({
           success: true,
-          order: { orderRef: `LUM-${Date.now()}`, perfumes: [], totalPrice: 2800, deliveryType: 'domicile' }
+          order: { orderRef: `LUM-${Date.now()}`, perfumes: [], totalPrice: 4800, deliveryType: 'domicile' }
         });
       }
 
@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
 
       const isStopdesk = deliveryType === 'stopdesk';
       const shippingPrice = Yalidine.calculateShipping(wilaya, isStopdesk);
-      const packPrice = 2800;
+      const packPrice = 4800;
       const totalPrice = packPrice + shippingPrice;
 
       const order = DB.createOrder({
