@@ -1,0 +1,13 @@
+{
+  "name": "lumera-parfum",
+  "version": "1.0.0",
+  "description": "Lumera Parfum - Modern Luxury Perfume Landing Page Prototype",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["perfume", "parfum", "lumera", "ecommerce", "algeria"],
+  "author": "Lumera Parfum",
+  "license": "ISC"
+}

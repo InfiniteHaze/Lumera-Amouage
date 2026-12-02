@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="format-detection" content="telephone=no">
+  <title>باك 3 عطور لوميرا الفاخرة (30ml × 3) — Lumera Parfum</title>
+  <meta name="description" content="باك 3 عطور لوميرا الفاخرة (30 مل) من اختيارك بـ 2800 دج. عطور معتقة ذات جودة استثنائية وثبات طويل. التوصيل متوفر لكافة الولايات عبر Yalidine والدفع عند الاستلام.">
+  <link rel="icon" type="image/jpeg" href="/assets/logo-badge.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Top Announcement Notice -->
+  <div class="top-notice">
+    للطلب أو الاستفسار : <a href="tel:0553212633"><bdi dir="ltr">0553 21 26 33</bdi></a> أو <a href="tel:0540949387"><bdi dir="ltr">0540 94 93 87</bdi></a> — توصيل لـ 69 ولاية عبر <strong>Yalidine Express</strong> 📦
+  </div>
+
+  <!-- Header: pure black bg, logo centered -->
+  <header class="mn-header">
+    <div class="mn-nav-container">
+      <a href="/" class="mn-logo-link" aria-label="لوميرا بارفان">
+        <img src="/assets/logo-badge.jpg" alt="Lumera Parfum" class="mn-logo">
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="mn-container">
+
+    <!-- ═══════════════════════════════════════════
+         OFFER IMAGE — FIRST THING VISITOR SEES
+         ═══════════════════════════════════════════ -->
+    <div class="mn-media-card">
+      <img src="/assets/lumera-offer.jpg" alt="عرض باك 3 عطور لوميرا — 2800 دج" class="mn-media-img" loading="eager">
+    </div>
+
+    <!-- Product Title (Chips under title removed as requested) -->
+    <div class="mn-title-section">
+      <h1 class="mn-title"><bdi>باك 3 عطور لوميرا الفاخرة</bdi></h1>
+      <p class="mn-brand-sub">مجموعة لوميرا الحصرية — عطور معتقة ومركبة على معايير Top Qualité</p>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         ORDER FORM (#buy) — DIRECTLY UNDER OFFER
+         ════════════════════════════════════════════ -->
+    <div id="buy" class="mn-buy-box">
+      
+      <div class="mn-buy-head">
+        <h3>للطلب يرجى ملء هذا النموذج :</h3>
+        <p>اختار 3 عطور من قائمتنا وخلي ريحتك تهدر عليك.</p>
+      </div>
+
+      <!-- Active Offer Card -->
+      <div class="mn-pack-option">
+        <span class="mn-pack-badge">⭐ الأكثر مبيعاً والأوفر قيمة</span>
+        <span class="mn-pack-price">باك 3 عطور (30ml × 3) — <bdi dir="ltr">2800 دج</bdi></span>
+        <span class="mn-pack-sub">مع علبة هدايا فاخرة مجانية جاهزة للإهداء 🎁</span>
+      </div>
+
+      <form id="orderForm" novalidate>
+        
+        <!-- HONEYPOT — Hidden from real users, visible to bots -->
+        <div class="hp-field" aria-hidden="true">
+          <input type="text" name="b_field_address" id="b_field_address" tabindex="-1" autocomplete="off" placeholder="Leave this empty">
+        </div>
+        <!-- Form load timestamp for timing check -->
+        <input type="hidden" id="formLoadTime" name="formLoadTime">
+
+        <!-- PERFUME SELECTION (3 SLOTS WITH BOTTLE IMAGES & ENGLISH ONLY) -->
+        <span class="mn-section-divider">اختيار العطور الثلاثة للباك (30ml × 3)</span>
+        
+        <div class="mn-perfume-slots">
+          
+          <!-- Slot 1 -->
+          <div class="mn-field-group">
+            <label class="mn-slot-label">
+              <span>العطر الأول (Flacon 1) :</span>
+              <span class="slot-ml">30 مل</span>
+            </label>
+            <input type="hidden" id="perfumeSlot1" name="perfumeSlot1" required>
+            <div class="perfume-picker" id="pickerSlot1"></div>
+          </div>
+
+          <!-- Slot 2 -->
+          <div class="mn-field-group">
+            <label class="mn-slot-label">
+              <span>العطر الثاني (Flacon 2) :</span>
+              <span class="slot-ml">30 مل</span>
+            </label>
+            <input type="hidden" id="perfumeSlot2" name="perfumeSlot2" required>
+            <div class="perfume-picker" id="pickerSlot2"></div>
+          </div>
+
+          <!-- Slot 3 -->
+          <div class="mn-field-group">
+            <label class="mn-slot-label">
+              <span>العطر الثالث (Flacon 3) :</span>
+              <span class="slot-ml">30 مل</span>
+            </label>
+            <input type="hidden" id="perfumeSlot3" name="perfumeSlot3" required>
+            <div class="perfume-picker" id="pickerSlot3"></div>
+          </div>
+
+        </div>
+
+        <!-- PERSONAL INFO -->
+        <span class="mn-section-divider" style="margin-top:16px;">معلوماتك الشخصية</span>
+
+        <div class="mn-field-group" style="margin-top:10px;">
+          <label class="mn-field-label" for="customerName">الاسم الكامل *</label>
+          <input type="text" id="customerName" class="mn-input" placeholder="اكتب اسمك ولقبك" required autocomplete="name">
+        </div>
+
+        <div class="mn-field-group" style="margin-top:10px;">
+          <label class="mn-field-label" for="customerPhone">رقم الهاتف *</label>
+          <input type="tel" id="customerPhone" class="mn-input" placeholder="05XXXXXXXX" dir="ltr" required autocomplete="tel" maxlength="14">
+        </div>
+
+        <!-- SHIPPING DESTINATION -->
+        <span class="mn-section-divider" style="margin-top:18px;">وين نوصّلو طلبك؟ 🚚</span>
+
+        <div class="mn-field-group" style="margin-top:10px;">
+          <label class="mn-field-label" for="wilayaSelect">الولاية *</label>
+          <select id="wilayaSelect" class="mn-select" required>
+            <option value="">اختر الولاية…</option>
+          </select>
+        </div>
+
+        <div class="mn-field-group" style="margin-top:10px;">
+          <label class="mn-field-label" for="baladiaSelect">البلدية *</label>
+          <select id="baladiaSelect" class="mn-select" required disabled>
+            <option value="">اختر الولاية أولاً…</option>
+          </select>
+        </div>
+
+        <div class="mn-field-group" id="customBaladiaGroup" style="display:none; margin-top:10px;">
+          <label class="mn-field-label" for="customBaladiaInput">اكتب اسم بلديتك أو منطقتك</label>
+          <input type="text" id="customBaladiaInput" class="mn-input" placeholder="اسم البلدية / القرية">
+        </div>
+
+        <div class="mn-field-group" style="margin-top:10px;">
+          <label class="mn-field-label" for="addressInput">العنوان (اختياري)</label>
+          <input type="text" id="addressInput" class="mn-input" placeholder="الحي، الشارع أو رقم العمارة">
+        </div>
+
+        <!-- DELIVERY METHOD -->
+        <div style="margin-top:16px;">
+          <label class="mn-field-label" style="margin-bottom:8px; display:block;">طريقة التوصيل عبر Yalidine Express</label>
+          
+          <div class="delivery-toggle-grid">
+            <button type="button" id="deliveryHomeBtn" class="delivery-toggle-btn active">
+              <span class="check-mark">✓</span>
+              <span>🏠 للمنزل (Domicile)</span>
+              <span class="delivery-price-tag" id="homePriceTag">-- دج</span>
+            </button>
+
+            <button type="button" id="deliveryStopdeskBtn" class="delivery-toggle-btn">
+              <span class="check-mark">✓</span>
+              <span>🏢 للمكتب (Stopdesk)</span>
+              <span class="delivery-price-tag" id="stopdeskPriceTag">-- دج</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <div class="mn-order-summary" style="margin-top:18px;">
+          <div class="mn-summary-row">
+            <span>سعر الباك (3 عطور) :</span>
+            <strong style="color:var(--ivory);"><bdi dir="ltr">2800 دج</bdi></strong>
+          </div>
+          <div class="mn-summary-row">
+            <span>سعر التوصيل (<span id="deliveryLabel">للمنزل</span>) :</span>
+            <strong id="shippingCostSummary" style="color:var(--gold-light);">اختر الولاية</strong>
+          </div>
+          <div class="mn-summary-row total">
+            <span>المجموع المطلوب عند الاستلام :</span>
+            <strong class="mn-total-price" id="finalTotalDisplay"><bdi dir="ltr">2800 دج</bdi></strong>
+          </div>
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <button type="submit" id="submitBtn" class="mn-btn-buy" style="margin-top:18px;">
+          <span id="submitSpinner" class="btn-spinner" style="display:none;"></span>
+          <span id="submitBtnText">اشترِ الآن — <bdi dir="ltr">2800 دج</bdi></span>
+        </button>
+
+        <p class="mn-guarantee-note" style="margin-top:10px;">
+          الدفع نقداً عند الاستلام. لا حاجة لبطاقة بنكية.
+        </p>
+
+      </form>
+
+      <!-- Proof Block -->
+      <div class="mn-maturation-block">
+        <span class="mn-maturation-title">نعطيو العطر وقتو. 🖤</span>
+        <p class="mn-maturation-desc">
+          أكثر من شهر في التعتيق والمخالطة في المخبر قبل البيع، باش توصلك تجربة عطرية محسوبة من أول رشة.
+        </p>
+      </div>
+
+      <!-- Trust Row -->
+      <div class="trust-row">
+        <span>💵 خلّص كي يوصلك طلبك</span>
+        <span>🚚 نوصّلوه حتى لباب دارك</span>
+        <span>🔎 عاين الطرد قبل الدفع</span>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         CUSTOMER REVIEWS SECTION
+         ════════════════════════════════════════════ -->
+    <section class="reviews-section">
+      <div class="reviews-header">
+        <div class="reviews-stars">★★★★★</div>
+        <h2 class="reviews-title">آراء وتجارب زبائننا الكرام</h2>
+        <p class="reviews-sub">سكرين شوتات حقيقية من رسائل زبائننا بعد استلام وتجربة عطور لوميرا</p>
+      </div>
+
+      <div class="reviews-slider">
+        <!-- Review 1 -->
+        <div class="review-card">
+          <div class="review-img-wrap">
+            <img src="/reviews/Screenshot_2026-10-06-23-08-31-72_a23b203fd3aafc6dcb84e438dda678b6.jpg" alt="تجربة زبون لوميرا" class="review-img" loading="lazy">
+          </div>
+          <div class="review-meta">
+            <span class="review-badge">✓ زبون موثق</span>
+            <span class="review-rating">⭐⭐⭐⭐⭐</span>
+          </div>
+        </div>
+
+        <!-- Review 2 -->
+        <div class="review-card">
+          <div class="review-img-wrap">
+            <img src="/reviews/Screenshot_2026-10-06-23-09-19-03_a23b203fd3aafc6dcb84e438dda678b6.jpg" alt="تجربة زبون لوميرا" class="review-img" loading="lazy">
+          </div>
+          <div class="review-meta">
+            <span class="review-badge">✓ زبون موثق</span>
+            <span class="review-rating">⭐⭐⭐⭐⭐</span>
+          </div>
+        </div>
+
+        <!-- Review 3 -->
+        <div class="review-card">
+          <div class="review-img-wrap">
+            <img src="/reviews/Screenshot_2026-10-06-23-09-49-51_1c337646f29875672b5a61192b9010f9.jpg" alt="تجربة زبون لوميرا" class="review-img" loading="lazy">
+          </div>
+          <div class="review-meta">
+            <span class="review-badge">✓ زبون موثق</span>
+            <span class="review-rating">⭐⭐⭐⭐⭐</span>
+          </div>
+        </div>
+
+        <!-- Review 4 -->
+        <div class="review-card">
+          <div class="review-img-wrap">
+            <img src="/reviews/Screenshot_2026-10-06-23-10-09-39_1c337646f29875672b5a61192b9010f9.jpg" alt="تجربة زبون لوميرا" class="review-img" loading="lazy">
+          </div>
+          <div class="review-meta">
+            <span class="review-badge">✓ زبون موثق</span>
+            <span class="review-rating">⭐⭐⭐⭐⭐</span>
+          </div>
+        </div>
+
+        <!-- Review 5 -->
+        <div class="review-card">
+          <div class="review-img-wrap">
+            <img src="/reviews/Screenshot_2026-10-06-23-11-43-34_a23b203fd3aafc6dcb84e438dda678b6.jpg" alt="تجربة زبون لوميرا" class="review-img" loading="lazy">
+          </div>
+          <div class="review-meta">
+            <span class="review-badge">✓ زبون موثق</span>
+            <span class="review-rating">⭐⭐⭐⭐⭐</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Lumera — minimal -->
+    <section class="why-section">
+      <h2 class="why-title">لماذا لوميرا؟</h2>
+      <div class="why-grid">
+        <div class="why-item">
+          <span class="why-icon">🏆</span>
+          <span class="why-label">Top Qualité</span>
+          <span class="why-desc">مكونات مختارة بعناية فائقة</span>
+        </div>
+        <div class="why-item">
+          <span class="why-icon">💧</span>
+          <span class="why-label">تركيز × 3</span>
+          <span class="why-desc">تركيز عالي للعطر يدوم طويلاً</span>
+        </div>
+        <div class="why-item">
+          <span class="why-icon">⏳</span>
+          <span class="why-label">Maturation</span>
+          <span class="why-desc">تعتيق مخبري لأكثر من شهر</span>
+        </div>
+        <div class="why-item">
+          <span class="why-icon">🚚</span>
+          <span class="why-label">توصيل لكل الجزائر</span>
+          <span class="why-desc">عبر Yalidine Express لـ 69 ولاية</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+      <h3 class="faq-title">الأسئلة الشائعة</h3>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          <span>هل العطور مطابقة للروائح الأصلية؟</span>
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          نعم، عطور لوميرا مستوحاة من أشهر العطور العالمية (Dior, Creed, YSL…) ومركبة بمكونات عالية الجودة في مخبرنا. الرائحة قريبة جداً من الأصل وثباتها ممتاز بفضل نسبة التركيز العالية.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          <span>هل يمكنني اختيار 3 عطور مختلفة أو نفس العطر مكرر؟</span>
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          بالطبع! الباك يتيح لك اختيار أي تركيبة تريدها — 3 عطور مختلفة، أو تكرار عطر واحد 3 مرات، أو أي مزيج آخر. الاختيار حر بالكامل.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          <span>شحال يدوم العطر؟</span>
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          مدة الثبات ممتازة وتتراوح بين 24 إلى 48 ساعة حسب العائلة العطرية والطقس، بفضل التركيز العالي ومرحلة التعتيق المخبري الدقيقة.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          <span>كيفاش نخلص؟ ووقتاش يوصلني الطلب؟</span>
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          الدفع نقداً عند الاستلام (كاش) — لا بطاقة بنكية مطلوبة. يتم شحن الطلبيات من قسنطينة عبر Yalidine Express، ويصلك الطرد في 24 إلى 48 ساعة (72 ساعة للجنوب الكبير).
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          <span>كيف يتم حساب سعر التوصيل؟</span>
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          سعر التوصيل محسوب تلقائياً حسب ولايتك عبر Yalidine Express. التوصيل للمنزل أغلى قليلاً من الاستلام من مكتب Yalidine (Stopdesk). يظهر السعر الدقيق فور اختيار ولايتك في النموذج.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          <span>وإذا حبيت نتأكد من جودة الطرد؟</span>
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          يمكنك فتح العلبة والتأكد من سلامة القارورات قبل دفع أي مبلغ. إذا كان هناك أي مشكلة، فريق خدمة العملاء متاح عبر الهاتف والواتساب.
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Sticky Mobile Buy Bar -->
+  <div class="mn-sticky-buy-bar">
+    <a href="#buy" class="mn-sticky-btn">اطلب الباك الآن — <bdi dir="ltr">2800 دج</bdi></a>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="mn-modal-overlay" id="confirmationModal">
+    <div class="mn-modal-box">
+      <div class="modal-check-icon">✓</div>
+      
+      <h3 class="modal-title">تم تسجيل طلبك بنجاح !</h3>
+      <p class="modal-sub">
+        شكراً لثقتكم في لوميرا بارفان. سيتم معالجة شحنتك وإرسالها عبر Yalidine Express.
+      </p>
+
+      <div class="modal-ref" id="modalOrderRef">
+        رقم الطلب : LUM-000000
+      </div>
+
+      <div class="modal-details">
+        <strong style="color:#fff;">العطور المطلوبة :</strong>
+        <ul id="modalPerfumesList" style="margin-top:6px; list-style-position:inside; color:var(--gold-light); direction:ltr; text-align:left;"></ul>
+        <div class="modal-total-row">
+          <span>المبلغ الإجمالي عند الاستلام :</span>
+          <span id="modalFinalPrice"><bdi dir="ltr">2800 دج</bdi></span>
+        </div>
+      </div>
+
+      <a id="whatsappConfirmBtn" href="#" target="_blank" class="modal-whatsapp-btn">
+        💬 تأكيد سريع عبر واتساب
+      </a>
+
+      <button type="button" id="closeModalBtn" class="modal-close-btn">
+        العودة للمتجر
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mn-footer">
+    <div class="mn-footer-inner">
+      <img src="/assets/logo-badge.jpg" alt="Lumera" class="footer-logo">
+      <nav class="mn-footer-links">
+        <a href="#buy">طلب الباك</a>
+        <a href="tel:0553212633"><bdi dir="ltr">0553 21 26 33</bdi></a>
+        <a href="tel:0540949387"><bdi dir="ltr">0540 94 93 87</bdi></a>
+        <a href="https://instagram.com/lumera.parfumdz" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://tiktok.com/@lumera.parfumdz" target="_blank" rel="noopener">TikTok</a>
+      </nav>
+      <p class="footer-tagline">💵 الدفع عند الاستلام — 🚚 توصيل 69 ولاية عبر Yalidine Express</p>
+      <p class="footer-copy">
+        © 2026 Lumera Parfum. جميع الحقوق محفوظة. | <a href="/admin" class="footer-admin-link">لوحة الإدارة</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
