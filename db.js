@@ -61,17 +61,17 @@ async function initSchema() {
   const schema = `
     CREATE TABLE IF NOT EXISTS orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      order_ref TEXT UNIQUE,
+      order_number TEXT UNIQUE,
       customer_name TEXT NOT NULL,
       phone TEXT NOT NULL,
       wilaya TEXT NOT NULL,
       baladia TEXT NOT NULL,
       address TEXT DEFAULT '',
       perfumes TEXT NOT NULL,
-      pack_price INTEGER DEFAULT 2800,
+      pack_price INTEGER DEFAULT 4800,
       delivery_type TEXT DEFAULT 'domicile',
       shipping_price INTEGER DEFAULT 0,
-      total_price INTEGER DEFAULT 2800,
+      total_price INTEGER DEFAULT 4800,
       status TEXT DEFAULT 'Pending',
       yalidine_tracking TEXT DEFAULT '',
       yalidine_status TEXT DEFAULT '',
@@ -96,9 +96,10 @@ async function initSchema() {
     "ALTER TABLE orders ADD COLUMN address TEXT DEFAULT ''",
     "ALTER TABLE orders ADD COLUMN delivery_type TEXT DEFAULT 'domicile'",
     "ALTER TABLE orders ADD COLUMN shipping_price INTEGER DEFAULT 0",
-    "ALTER TABLE orders ADD COLUMN total_price INTEGER DEFAULT 2800",
+    "ALTER TABLE orders ADD COLUMN total_price INTEGER DEFAULT 4800",
     "ALTER TABLE orders ADD COLUMN yalidine_tracking TEXT DEFAULT ''",
-    "ALTER TABLE orders ADD COLUMN yalidine_status TEXT DEFAULT ''"
+    "ALTER TABLE orders ADD COLUMN yalidine_status TEXT DEFAULT ''",
+    "ALTER TABLE orders ADD COLUMN order_number TEXT"
   ];
   for (const sql of migrations) {
     try {
@@ -168,7 +169,8 @@ function writeJsonOrders(orders) {
 function mapRow(r) {
   return {
     id: r.id,
-    orderRef: r.order_ref,
+    orderNumber: r.order_number || r.order_ref,
+    orderRef: r.order_number || r.order_ref, // backwards compatibility
     customerName: r.customer_name,
     phone: r.phone,
     wilaya: r.wilaya,
@@ -178,7 +180,7 @@ function mapRow(r) {
     packPrice: r.pack_price,
     deliveryType: r.delivery_type || 'domicile',
     shippingPrice: r.shipping_price || 0,
-    totalPrice: r.total_price || r.pack_price || 2800,
+    totalPrice: r.total_price || r.pack_price || 4800,
     status: r.status,
     yalidineTracking: r.yalidine_tracking || '',
     yalidineStatus: r.yalidine_status || '',
@@ -206,52 +208,72 @@ const DB = {
     const now = new Date().toISOString();
 
     if (useTurso && tursoClient) {
+      const orderNumber = 'LUM-' + Math.floor(100000 + Math.random() * 900000);
       const result = await tursoClient.execute({
         sql: `INSERT INTO orders (
-          order_ref, customer_name, phone, wilaya, baladia, address,
+          order_number, customer_name, phone, wilaya, baladia, address,
           perfumes, pack_price, delivery_type, shipping_price, total_price,
           status, yalidine_tracking, yalidine_status, notes, created_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', '', '', ?, ?)`,
-        args: [orderRef, customerName, phone, wilaya, baladia, address,
+        args: [orderNumber, customerName, phone, wilaya, baladia, address,
           perfumesStr, packPrice, deliveryType, shippingPrice, totalPrice,
           notes, now]
       });
       const lastId = result.lastInsertRowid;
       return {
         id: Number(lastId),
-        orderRef, customerName, phone, wilaya, baladia, address,
+        orderNumber,
+        orderRef: orderNumber, // backwards compatibility
+        customerName, phone, wilaya, baladia, address,
         perfumes, packPrice, deliveryType, shippingPrice, totalPrice,
         status: 'Pending', yalidineTracking: '', yalidineStatus: '',
         notes, createdAt: now
       };
     } else if (useSqlite && db) {
+      const orderNumber = 'LUM-' + Math.floor(100000 + Math.random() * 900000);
       const stmt = db.prepare(`
         INSERT INTO orders (
-          order_ref, customer_name, phone, wilaya, baladia, address,
+          order_number, customer_name, phone, wilaya, baladia, address,
           perfumes, pack_price, delivery_type, shipping_price, total_price,
           status, yalidine_tracking, yalidine_status, notes, created_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', '', '', ?, ?)
       `);
       const result = stmt.run(
-        orderRef, customerName, phone, wilaya, baladia, address,
+        orderNumber, customerName, phone, wilaya, baladia, address,
         perfumesStr, packPrice, deliveryType, shippingPrice, totalPrice,
         notes, now
       );
       return {
         id: Number(result.lastInsertRowid),
-        orderRef, customerName, phone, wilaya, baladia, address,
+        orderNumber,
+        orderRef: orderNumber, // backwards compatibility
+        customerName, phone, wilaya, baladia, address,
         perfumes, packPrice, deliveryType, shippingPrice, totalPrice,
         status: 'Pending', yalidineTracking: '', yalidineStatus: '',
         notes, createdAt: now
       };
     } else {
       const orders = readJsonOrders();
+      const orderNumber = 'LUM-' + Math.floor(100000 + Math.random() * 900000);
       const newOrder = {
         id: orders.length > 0 ? Math.max(...orders.map(o => o.id)) + 1 : 1,
-        orderRef, customerName, phone, wilaya, baladia, address,
-        perfumes, packPrice, deliveryType, shippingPrice, totalPrice,
-        status: 'Pending', yalidineTracking: '', yalidineStatus: '',
-        notes, createdAt: now
+        orderNumber,
+        orderRef: orderNumber, // backwards compatibility
+        customerName,
+        phone,
+        wilaya,
+        baladia,
+        address,
+        perfumes,
+        packPrice,
+        deliveryType,
+        shippingPrice,
+        totalPrice,
+        status: 'Pending',
+        yalidineTracking: '',
+        yalidineStatus: '',
+        notes,
+        createdAt: now
       };
       orders.unshift(newOrder);
       writeJsonOrders(orders);

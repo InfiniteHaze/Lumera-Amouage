@@ -81,18 +81,22 @@ async function sendOrderNotification(order) {
       .join('\n');
 
     const deliveryTypeName = order.deliveryType === 'stopdesk' ? '🏢 مكتب Yalidine (Stopdesk)' : '🏠 للمنزل (Domicile)';
+    const packPrice = order.packPrice || 4800;
+    const shippingPrice = order.shippingPrice || 0;
+    const totalPrice = order.totalPrice || packPrice + shippingPrice;
+    const orderRef = order.orderNumber || order.orderRef;
 
     const message = `🛍️ <b>طلب جديد — LUMERA PARFUM</b>\n` +
       `━━━━━━━━━━━━━━━━━━━\n` +
-      `🔖 <b>رقم الطلب:</b> <code>${order.orderRef}</code>\n` +
+      `🔖 <b>رقم الطلب:</b> <code>${orderRef}</code>\n` +
       `👤 <b>الزبون:</b> ${order.customerName}\n` +
       `📞 <b>الهاتف:</b> <code>${order.phone}</code>\n` +
       `📍 <b>الولاية:</b> ${order.wilaya}\n` +
       `🏙️ <b>البلدية:</b> ${order.baladia || '-'}\n` +
       (order.address ? `🏠 <b>العنوان:</b> ${order.address}\n` : '') +
       `🚚 <b>التوصيل:</b> ${deliveryTypeName}\n` +
-      `📦 <b>سعر الشحن:</b> ${order.shippingPrice || 0} دج\n` +
-      `💰 <b>الإجمالي:</b> <b>${order.totalPrice || order.packPrice || 2800} دج</b>\n\n` +
+      `📦 <b>سعر الشحن:</b> ${shippingPrice} دج\n` +
+      `💰 <b>الإجمالي:</b> <b>${totalPrice} دج</b>\n\n` +
       `🧴 <b>العطور المختارة:</b>\n${perfumesList}\n` +
       (order.notes ? `\n📝 <b>ملاحظة:</b> ${order.notes}\n` : '') +
       `━━━━━━━━━━━━━━━━━━━\n` +

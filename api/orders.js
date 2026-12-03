@@ -68,7 +68,7 @@ module.exports = async (req, res) => {
       const packPrice = 4800;
       const totalPrice = packPrice + shippingPrice;
 
-      const order = DB.createOrder({
+      const order = await DB.createOrder({
         customerName: customerName.trim(),
         phone: phone.trim(),
         wilaya: wilaya.trim(),
