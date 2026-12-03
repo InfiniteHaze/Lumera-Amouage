@@ -140,8 +140,8 @@ async function createYalidineParcel(order) {
     address: `${order.baladia || ''}, ${wilayaClean}`,
     to_commune_name: order.baladia || wilayaClean,
     to_wilaya_name: wilayaClean,
-    product_list: `Pack 3 Parfums Lumera (${(order.perfumes || []).join(', ')})`,
-    price: Number(order.packPrice || 2800) + Number(order.shippingPrice || 0),
+    product_list: `Pack Amouage Trio: Decision, Purpose, Reflection (30ml each)`,
+    price: Number(order.packPrice || 4800) + Number(order.shippingPrice || 0),
     freeshipping: false,
     is_stopdesk: order.deliveryType === 'stopdesk' ? true : false,
     has_exchange: 0

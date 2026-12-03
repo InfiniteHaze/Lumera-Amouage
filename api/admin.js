@@ -35,6 +35,7 @@ module.exports = async (req, res) => {
     if (pathname.includes('/yalidine/settings')) action = 'yalidine_settings';
     if (pathname.includes('/batch-status')) action = 'batch_status';
     if (pathname.includes('/batch-yalidine')) action = 'batch_yalidine';
+    if (pathname.includes('/batch-delete')) action = 'batch_delete';
 
     // Parse body safely
     let body = {};
@@ -124,11 +125,7 @@ module.exports = async (req, res) => {
       if (!Array.isArray(ids) || !ids.length) {
         return res.status(400).json({ success: false, error: 'Aucune commande sélectionnée.' });
       }
-      const updated = [];
-      for (const orderId of ids) {
-        const up = await DB.updateOrderStatus(orderId, status);
-        if (up) updated.push(up);
-      }
+      const updated = ids.map(orderId => DB.updateOrderStatus(orderId, status)).filter(Boolean);
       return res.status(200).json({ success: true, count: updated.length, orders: updated });
     }
 
@@ -141,7 +138,7 @@ module.exports = async (req, res) => {
       const settings = Yalidine.getSettings();
       const updatedList = [];
       for (const orderId of ids) {
-        const order = await DB.getOrderById(orderId);
+        const order = DB.getOrderById(orderId);
         if (!order) continue;
         let trackingCode = '';
         if (settings.apiId && settings.apiToken) {
@@ -155,7 +152,7 @@ module.exports = async (req, res) => {
         } else {
           trackingCode = `yal-${Math.floor(10000000 + Math.random() * 90000000)}`;
         }
-        const up = await DB.updateYalidineTracking(orderId, trackingCode, 'Dispatched');
+        const up = DB.updateYalidineTracking(orderId, trackingCode, 'Dispatched');
         if (up) updatedList.push(up);
       }
       return res.status(200).json({ success: true, count: updatedList.length, orders: updatedList });
@@ -167,30 +164,29 @@ module.exports = async (req, res) => {
       if (!Array.isArray(ids) || !ids.length) {
         return res.status(400).json({ success: false, error: 'Aucune commande sélectionnée.' });
       }
-      let count = 0;
-      for (const id of ids) {
-        await DB.deleteOrder(id);
-        count++;
+      let deleted = 0;
+      for (const orderId of ids) {
+        if (DB.deleteOrder(orderId)) deleted++;
       }
-      return res.status(200).json({ success: true, count });
+      return res.status(200).json({ success: true, count: deleted, message: `${deleted} commande(s) supprimée(s).` });
     }
 
     // Get orders
     if (req.method === 'GET' && action === 'orders' && !id) {
-      const orders = await DB.getAllOrders();
+      const orders = DB.getAllOrders();
       return res.status(200).json({ success: true, orders });
     }
 
     // Update status
     if (req.method === 'PATCH' && action === 'orders' && id) {
       const { status } = body;
-      const updated = await DB.updateOrderStatus(id, status);
+      const updated = DB.updateOrderStatus(id, status);
       return res.status(200).json({ success: true, order: updated });
     }
 
     // Single Yalidine Dispatch
     if (req.method === 'POST' && pathname.includes('/yalidine') && id) {
-      const order = await DB.getOrderById(id);
+      const order = DB.getOrderById(id);
       if (!order) return res.status(404).json({ success: false, error: 'Commande introuvable' });
       const settings = Yalidine.getSettings();
       let trackingCode = `yal-${Math.floor(10000000 + Math.random() * 90000000)}`;
@@ -200,13 +196,13 @@ module.exports = async (req, res) => {
           trackingCode = (resYal && resYal[order.orderRef] && resYal[order.orderRef].tracking) || trackingCode;
         } catch (e) {}
       }
-      const updated = await DB.updateYalidineTracking(id, trackingCode, 'Dispatched');
+      const updated = DB.updateYalidineTracking(id, trackingCode, 'Dispatched');
       return res.status(200).json({ success: true, order: updated, tracking: trackingCode });
     }
 
     // Delete
     if (req.method === 'DELETE' && action === 'orders' && id) {
-      await DB.deleteOrder(id);
+      DB.deleteOrder(id);
       return res.status(200).json({ success: true, deleted: true });
     }
 

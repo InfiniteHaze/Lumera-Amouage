@@ -10,7 +10,5 @@
   "keywords": ["perfume", "parfum", "lumera", "ecommerce", "algeria"],
   "author": "Lumera Parfum",
   "license": "ISC",
-  "dependencies": {
-    "@libsql/client": "^0.14.0"
-  }
+  "dependencies": {}
 }
