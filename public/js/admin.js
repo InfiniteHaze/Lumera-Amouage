@@ -39,6 +39,7 @@
   const bulkConfirmBtn = document.getElementById('bulkConfirmBtn');
   const bulkPendingBtn = document.getElementById('bulkPendingBtn');
   const bulkYalidineBtn = document.getElementById('bulkYalidineBtn');
+  const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
   const bulkDeselectBtn = document.getElementById('bulkDeselectBtn');
 
   // Yalidine Modal
@@ -443,6 +444,29 @@
     }
   }
 
+  async function handleBulkDelete() {
+    const ids = Array.from(selectedIds);
+    if (!ids.length) return;
+
+    if (!confirm(`⚠️ هل أنت متأكد من حذف ${ids.length} طلبية نهائياً؟ لا يمكن التراجع!`)) return;
+
+    try {
+      const data = await fetchJson('/api/admin/orders/batch-delete', {
+        method: 'POST',
+        body: JSON.stringify({ ids })
+      });
+
+      if (data.success) {
+        orders = orders.filter(o => !ids.includes(o.id));
+        selectedIds.clear();
+        renderDashboard();
+        alert(`✅ تم حذف ${data.count} طلبية بنجاح!`);
+      }
+    } catch (e) {
+      alert('خطأ في الحذف الجماعي: ' + e.message);
+    }
+  }
+
   // ═══════════════════════════════════════════════════════════
   // EVENT LISTENERS
   // ═══════════════════════════════════════════════════════════
@@ -501,6 +525,7 @@
     if (bulkConfirmBtn) bulkConfirmBtn.addEventListener('click', () => handleBulkStatus('Confirmed'));
     if (bulkPendingBtn) bulkPendingBtn.addEventListener('click', () => handleBulkStatus('Pending'));
     if (bulkYalidineBtn) bulkYalidineBtn.addEventListener('click', handleBulkYalidine);
+    if (bulkDeleteBtn) bulkDeleteBtn.addEventListener('click', handleBulkDelete);
     if (bulkDeselectBtn) {
       bulkDeselectBtn.addEventListener('click', () => {
         selectedIds.clear();

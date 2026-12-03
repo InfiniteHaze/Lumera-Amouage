@@ -24,9 +24,10 @@ function getSettings() {
   } catch (err) {
     console.error('[TELEGRAM] Error reading settings:', err.message);
   }
+  // Read cleanly from env with .trim()
   return {
-    botToken: process.env.TELEGRAM_BOT_TOKEN || '',
-    chatId: process.env.TELEGRAM_CHAT_ID || ''
+    botToken: (process.env.TELEGRAM_BOT_TOKEN || '').trim(),
+    chatId: (process.env.TELEGRAM_CHAT_ID || '').trim()
   };
 }
 

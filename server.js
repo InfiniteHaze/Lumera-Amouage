@@ -279,7 +279,7 @@ const server = http.createServer(async (req, res) => {
       const packPrice = 4800;
       const totalPrice = packPrice + shippingPrice;
 
-      const order = DB.createOrder({
+      const order = await DB.createOrder({
         customerName: customerName.trim(),
         phone: phone.trim(),
         wilaya: wilaya.trim(),
@@ -295,9 +295,9 @@ const server = http.createServer(async (req, res) => {
 
       console.log(`[ORDER] ${order.orderRef} | ${order.customerName} | ${order.wilaya} | ${order.totalPrice} DA | IP: ${clientIP}`);
       try {
-        Telegram.sendOrderNotification(order).catch(err => console.error('[TELEGRAM NOTIFICATION ERROR]', err.message));
+        await Telegram.sendOrderNotification(order);
       } catch (tgErr) {
-        console.error('[TELEGRAM DISPATCH ERROR]', tgErr.message);
+        console.error('[TELEGRAM NOTIFICATION ERROR]', tgErr.message);
       }
       return sendJSON(res, 201, { success: true, order });
     } catch (err) {
@@ -347,7 +347,7 @@ const server = http.createServer(async (req, res) => {
   if (method === 'GET' && pathname === '/api/admin/orders') {
     const session = verifySession(req);
     if (!session) return sendJSON(res, 401, { success: false, error: 'Non autorisé' });
-    const orders = DB.getAllOrders();
+    const orders = await DB.getAllOrders();
     return sendJSON(res, 200, { success: true, orders });
   }
 
@@ -359,7 +359,7 @@ const server = http.createServer(async (req, res) => {
       if (!session) return sendJSON(res, 401, { success: false, error: 'Non autorisé' });
       const orderId = patchOrderMatch[1];
       const body = await parseBody(req);
-      const updated = DB.updateOrderStatus(orderId, body.status);
+      const updated = await DB.updateOrderStatus(orderId, body.status);
       return sendJSON(res, 200, { success: true, order: updated });
     } catch (err) {
       console.error('[STATUS ERROR]', err);
@@ -378,7 +378,7 @@ const server = http.createServer(async (req, res) => {
       }
       const updated = [];
       for (const id of ids) {
-        const up = DB.updateOrderStatus(id, status);
+        const up = await DB.updateOrderStatus(id, status);
         if (up) updated.push(up);
       }
       return sendJSON(res, 200, { success: true, count: updated.length, orders: updated });
@@ -399,7 +399,7 @@ const server = http.createServer(async (req, res) => {
       const settings = Yalidine.getSettings();
       const updatedList = [];
       for (const id of ids) {
-        const order = DB.getOrderById(id);
+        const order = await DB.getOrderById(id);
         if (!order) continue;
         let trackingCode = '';
         if (settings.apiId && settings.apiToken) {
@@ -413,10 +413,30 @@ const server = http.createServer(async (req, res) => {
         } else {
           trackingCode = `yal-${Math.floor(10000000 + Math.random() * 90000000)}`;
         }
-        const up = DB.updateYalidineTracking(id, trackingCode, 'Dispatched');
+        const up = await DB.updateYalidineTracking(id, trackingCode, 'Dispatched');
         if (up) updatedList.push(up);
       }
       return sendJSON(res, 200, { success: true, count: updatedList.length, orders: updatedList });
+    } catch (err) {
+      return sendJSON(res, 500, { success: false, error: err.message });
+    }
+  }
+
+  // Admin Batch Delete
+  if (method === 'POST' && pathname === '/api/admin/orders/batch-delete') {
+    try {
+      const session = verifySession(req);
+      if (!session) return sendJSON(res, 401, { success: false, error: 'Non autorisé' });
+      const { ids } = await parseBody(req);
+      if (!Array.isArray(ids) || !ids.length) {
+        return sendJSON(res, 400, { success: false, error: 'Aucune commande sélectionnée.' });
+      }
+      let count = 0;
+      for (const id of ids) {
+        await DB.deleteOrder(id);
+        count++;
+      }
+      return sendJSON(res, 200, { success: true, count });
     } catch (err) {
       return sendJSON(res, 500, { success: false, error: err.message });
     }
@@ -428,7 +448,7 @@ const server = http.createServer(async (req, res) => {
     const session = verifySession(req);
     if (!session) return sendJSON(res, 401, { success: false, error: 'Non autorisé' });
     const orderId = yalidineDispatchMatch[1];
-    const order = DB.getOrderById(orderId);
+    const order = await DB.getOrderById(orderId);
     if (!order) return sendJSON(res, 404, { success: false, error: 'Commande introuvable' });
 
     try {
@@ -445,7 +465,7 @@ const server = http.createServer(async (req, res) => {
         trackingCode = `yal-${Math.floor(10000000 + Math.random() * 90000000)}`;
       }
 
-      const updated = DB.updateYalidineTracking(orderId, trackingCode, 'Dispatched');
+      const updated = await DB.updateYalidineTracking(orderId, trackingCode, 'Dispatched');
       console.log(`[YALIDINE] Order #${orderId} dispatched with tracking ${trackingCode}`);
       return sendJSON(res, 200, { success: true, order: updated, tracking: trackingCode });
     } catch (err) {
@@ -523,7 +543,7 @@ const server = http.createServer(async (req, res) => {
       const session = verifySession(req);
       if (!session) return sendJSON(res, 401, { success: false, error: 'Non autorisé' });
       const orderId = deleteOrderMatch[1];
-      DB.deleteOrder(orderId);
+      await DB.deleteOrder(orderId);
       return sendJSON(res, 200, { success: true, deleted: true });
     } catch (err) {
       return sendJSON(res, 500, { success: false, error: err.message });

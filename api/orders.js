@@ -82,10 +82,14 @@ module.exports = async (req, res) => {
         notes: notes || ''
       });
 
+      // Telegram notification — properly awaited so Vercel doesn't terminate it early
       try {
         const Telegram = require('../telegram.js');
-        Telegram.sendOrderNotification(order).catch(e => console.error('[TELEGRAM]', e.message));
-      } catch (e) {}
+        await Telegram.sendOrderNotification(order);
+      } catch (tgErr) {
+        console.error('[TELEGRAM NOTIFICATION ERROR]', tgErr.message);
+        // Never block order confirmation on Telegram failure
+      }
 
       return res.status(201).json({ success: true, order });
     } catch (err) {
