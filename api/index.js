@@ -250,7 +250,7 @@ module.exports = async (req, res) => {
         const packPrice = 4800;
         const totalPrice = packPrice + shippingPrice;
 
-        const order = DB.createOrder({
+        const order = await DB.createOrder({
           customerName: customerName.trim(),
           phone: phone.trim(),
           wilaya: wilaya.trim(),
@@ -294,7 +294,7 @@ module.exports = async (req, res) => {
         if (!username || !password) {
           return sendJSON(res, 400, { success: false, error: 'Identifiant et mot de passe requis.' });
         }
-        const isValid = DB.verifyAdmin(username.trim(), password);
+        const isValid = await DB.verifyAdmin(username.trim(), password);
         if (!isValid) {
           recordAdminFail(clientIP);
           const rec = adminFailedAttempts.get(clientIP);
@@ -324,7 +324,7 @@ module.exports = async (req, res) => {
 
     // Admin Get Orders
     if (method === 'GET' && pathname === '/api/admin/orders') {
-      const orders = DB.getAllOrders();
+      const orders = await DB.getAllOrders();
       return sendJSON(res, 200, { success: true, orders });
     }
 
@@ -334,7 +334,7 @@ module.exports = async (req, res) => {
       try {
         const orderId = patchOrderMatch[1];
         const body = await parseBody(req);
-        const updated = DB.updateOrderStatus(orderId, body.status);
+        const updated = await DB.updateOrderStatus(orderId, body.status);
         return sendJSON(res, 200, { success: true, order: updated });
       } catch (err) {
         console.error('[STATUS ERROR]', err);
@@ -351,7 +351,7 @@ module.exports = async (req, res) => {
         }
         const updated = [];
         for (const id of ids) {
-          const up = DB.updateOrderStatus(id, status);
+          const up = await DB.updateOrderStatus(id, status);
           if (up) updated.push(up);
         }
         return sendJSON(res, 200, { success: true, count: updated.length, orders: updated });
@@ -370,7 +370,7 @@ module.exports = async (req, res) => {
         const settings = Yalidine.getSettings();
         const updatedList = [];
         for (const id of ids) {
-          const order = DB.getOrderById(id);
+          const order = await DB.getOrderById(id);
           if (!order) continue;
           let trackingCode = '';
           if (settings.apiId && settings.apiToken) {
@@ -384,7 +384,7 @@ module.exports = async (req, res) => {
           } else {
             trackingCode = `yal-${Math.floor(10000000 + Math.random() * 90000000)}`;
           }
-          const up = DB.updateYalidineTracking(id, trackingCode, 'Dispatched');
+          const up = await DB.updateYalidineTracking(id, trackingCode, 'Dispatched');
           if (up) updatedList.push(up);
         }
         return sendJSON(res, 200, { success: true, count: updatedList.length, orders: updatedList });
@@ -415,7 +415,7 @@ module.exports = async (req, res) => {
     const yalidineDispatchMatch = pathname.match(/^\/api\/admin\/orders\/(\d+)\/yalidine$/);
     if (method === 'POST' && yalidineDispatchMatch) {
       const orderId = yalidineDispatchMatch[1];
-      const order = DB.getOrderById(orderId);
+      const order = await DB.getOrderById(orderId);
       if (!order) return sendJSON(res, 404, { success: false, error: 'Commande introuvable' });
 
       try {
@@ -432,7 +432,7 @@ module.exports = async (req, res) => {
           trackingCode = `yal-${Math.floor(10000000 + Math.random() * 90000000)}`;
         }
 
-        const updated = DB.updateYalidineTracking(orderId, trackingCode, 'Dispatched');
+        const updated = await DB.updateYalidineTracking(orderId, trackingCode, 'Dispatched');
         console.log(`[YALIDINE] Order #${orderId} dispatched with tracking ${trackingCode}`);
         return sendJSON(res, 200, { success: true, order: updated, tracking: trackingCode });
       } catch (err) {
@@ -502,7 +502,7 @@ module.exports = async (req, res) => {
     if (method === 'DELETE' && deleteOrderMatch) {
       try {
         const orderId = deleteOrderMatch[1];
-        DB.deleteOrder(orderId);
+        await DB.deleteOrder(orderId);
         return sendJSON(res, 200, { success: true, deleted: true });
       } catch (err) {
         return sendJSON(res, 500, { success: false, error: err.message });
