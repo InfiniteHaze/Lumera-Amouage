@@ -113,25 +113,8 @@ function calculateShipping(wilayaName, isStopdesk = false) {
     return 0;
   }
 
-  // Domicile (للمنزل) = difference between original domicile and stopdesk prices per wilaya
-  let rate = YALIDINE_RATES[wilayaName];
-  if (!rate) {
-    // Try fuzzy match
-    const clean = wilayaName.toLowerCase();
-    for (const key of Object.keys(YALIDINE_RATES)) {
-      if (clean.includes(key.toLowerCase()) || key.toLowerCase().includes(clean)) {
-        rate = YALIDINE_RATES[key];
-        break;
-      }
-    }
-  }
-
-  if (!rate) {
-    return 200; // default fallback
-  }
-
-  // Return the difference: domicile - stopdesk
-  return Math.max(0, rate.domicile - rate.stopdesk);
+  // Domicile (للمنزل) = flat 200 DA for ALL wilayas
+  return 200;
 }
 
 // Send Parcel to Yalidine API
