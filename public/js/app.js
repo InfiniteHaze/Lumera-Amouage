@@ -48,6 +48,42 @@
   let lastSubmitTime = 0;
   const SUBMIT_COOLDOWN_MS = 15000;
 
+  // Meta Pixel tracking flags
+  let initiateCheckoutFired = false;
+  let purchaseFired = false;
+
+  // ═══════════════════════════════════════════
+  // META PIXEL HELPERS
+  // ═══════════════════════════════════════════
+  function fireInitiateCheckout() {
+    if (initiateCheckoutFired || typeof fbq !== 'function') return;
+    initiateCheckoutFired = true;
+    fbq('track', 'InitiateCheckout', {
+      value: 4800,
+      currency: 'DZD',
+      content_name: 'Amouage Pack 3 (Decision, Purpose, Reflection)',
+      content_category: 'Perfume',
+      content_ids: ['amouage-pack-3'],
+      num_items: 1
+    });
+  }
+
+  function firePurchase(order) {
+    if (purchaseFired || typeof fbq !== 'function') return;
+    purchaseFired = true;
+    const totalPrice = order.totalPrice || order.total_price || 4800;
+    const orderRef = order.orderRef || order.order_number;
+    fbq('track', 'Purchase', {
+      value: totalPrice,
+      currency: 'DZD',
+      content_name: 'Amouage Pack 3 (Decision, Purpose, Reflection)',
+      content_category: 'Perfume',
+      content_ids: ['amouage-pack-3'],
+      num_items: 1,
+      order_id: orderRef
+    });
+  }
+
   // ═══════════════════════════════════════════
   // INIT
   // ═══════════════════════════════════════════
@@ -208,6 +244,16 @@
       });
     }
 
+    // Meta Pixel: Fire InitiateCheckout on first interaction with Name/Phone fields
+    if (customerName) {
+      customerName.addEventListener('focus', fireInitiateCheckout, { once: true });
+      customerName.addEventListener('input', fireInitiateCheckout, { once: true });
+    }
+    if (customerPhone) {
+      customerPhone.addEventListener('focus', fireInitiateCheckout, { once: true });
+      customerPhone.addEventListener('input', fireInitiateCheckout, { once: true });
+    }
+
     if (orderForm) {
       orderForm.addEventListener('submit', handleOrderSubmit);
     }
@@ -359,6 +405,8 @@
         throw new Error(data.error || 'فشل تسجيل الطلب. يرجى المحاولة مرة أخرى.');
       }
 
+      // Fire Meta Pixel Purchase event on successful order
+      firePurchase(data.order);
       showSuccessModal(data.order);
       orderForm.reset();
       wilayaSelect.value = '16 - Alger';
