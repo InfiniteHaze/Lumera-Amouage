@@ -785,9 +785,21 @@ body {
   cursor: pointer;
   font-family: var(--font-ar);
   font-size: 14px;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, color 0.2s;
 }
 .modal-close-btn:hover { border-color: var(--gold); color: var(--gold-light); }
+
+/* Gold variant for confirmation modal — primary CTA style */
+.modal-close-btn--gold {
+  background: var(--gold);
+  border: none;
+  color: #000;
+}
+.modal-close-btn--gold:hover {
+  background: var(--gold-light);
+  color: #000;
+  border-color: var(--gold-light);
+}
 
 /* ========================================================
    FOOTER

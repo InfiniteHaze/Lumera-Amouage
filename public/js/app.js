@@ -38,7 +38,6 @@
   const modalOrderRef      = document.getElementById('modalOrderRef');
   const modalPerfumesList  = document.getElementById('modalPerfumesList');
   const modalFinalPrice    = document.getElementById('modalFinalPrice');
-  const whatsappConfirmBtn = document.getElementById('whatsappConfirmBtn');
   const closeModalBtn      = document.getElementById('closeModalBtn');
 
   // Form load timestamp for bot check
@@ -389,19 +388,6 @@
     }
     if (modalFinalPrice) {
       modalFinalPrice.innerHTML = `<bdi dir="ltr">${order.totalPrice || order.packPrice || 4800} دج</bdi>`;
-    }
-
-    if (whatsappConfirmBtn) {
-      const message = encodeURIComponent(
-        `السلام عليكم، قمت بطلب باك 3 عطور أمواج الفاخرة.\n` +
-        `رقم الطلب : ${order.orderRef}\n` +
-        `الاسم : ${order.customerName}\n` +
-        `الولاية : ${order.wilaya}\n` +
-        `المبلغ الإجمالي : ${order.totalPrice || 4800} دج\n` +
-        `العطور : ${(order.perfumes || []).join(' + ')}\n` +
-        `أرغب في تأكيد طلبي وشحنه في أقرب وقت. شكراً!`
-      );
-      whatsappConfirmBtn.href = `https://wa.me/213553212633?text=${message}`;
     }
 
     confirmationModal.classList.add('active');
