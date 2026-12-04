@@ -17,6 +17,8 @@
   const baladiaSelect   = document.getElementById('baladiaSelect');
   const customBaladiaGroup = document.getElementById('customBaladiaGroup');
   const customBaladiaInput = document.getElementById('customBaladiaInput');
+  const buySection      = document.getElementById('buy'); // The entire order section
+  const stickyBuyBar    = document.querySelector('.mn-sticky-buy-bar');
 
   const perfumeSlot1 = document.getElementById('perfumeSlot1');
   const perfumeSlot2 = document.getElementById('perfumeSlot2');
@@ -54,6 +56,7 @@
   async function init() {
     setupListeners();
     setupFaq();
+    setupStickyBarObserver();
     await loadWilayas();
     // Set default perfume values (fixed trio)
     if (perfumeSlot1) perfumeSlot1.value = 'Reflection Man (Amouage)';
@@ -240,6 +243,41 @@
         }
       });
     });
+  }
+
+  // ═══════════════════════════════════════════
+  // STICKY BUY BAR — Auto-hide when order form is in view
+  // ═══════════════════════════════════════════
+  function setupStickyBarObserver() {
+    if (!buySection || !stickyBuyBar) return;
+
+    // Use IntersectionObserver to detect when the buy section enters/leaves viewport
+    // We want to hide the sticky bar when the ORDER FORM (submit button area) is visible
+    // The rootMargin creates a trigger zone: hide when top of buy section reaches ~100px from bottom
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          // Buy section is entering the viewport from bottom — hide sticky bar
+          stickyBuyBar.classList.add('is-hidden');
+        } else {
+          // Buy section is leaving the viewport — show sticky bar
+          // Check if it's leaving from top (scrolled past) or bottom (scrolled up to it)
+          const rect = entry.boundingClientRect;
+          const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+          // If the top of buy section is above viewport bottom, user scrolled past it
+          // If the bottom of buy section is below viewport top, user scrolled up to it
+          // In both cases when not intersecting, we want to show the bar
+          stickyBuyBar.classList.remove('is-hidden');
+        }
+      });
+    }, {
+      root: null, // viewport
+      rootMargin: '0px 0px -100px 0px', // Trigger when buy section is ~100px from bottom of viewport
+      threshold: 0
+    });
+
+    observer.observe(buySection);
   }
 
   // ═══════════════════════════════════════════

@@ -645,6 +645,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+}
+.mn-sticky-buy-bar.is-hidden {
+  opacity: 0;
+  transform: translateY(100%);
+  visibility: hidden;
+  pointer-events: none;
 }
 .mn-sticky-btn {
   background: var(--ivory);
