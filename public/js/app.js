@@ -17,7 +17,6 @@
   const baladiaSelect   = document.getElementById('baladiaSelect');
   const customBaladiaGroup = document.getElementById('customBaladiaGroup');
   const customBaladiaInput = document.getElementById('customBaladiaInput');
-  const buySection      = document.getElementById('buy'); // The entire order section
   const stickyBuyBar    = document.querySelector('.mn-sticky-buy-bar');
 
   const perfumeSlot1 = document.getElementById('perfumeSlot1');
@@ -246,38 +245,31 @@
   }
 
   // ═══════════════════════════════════════════
-  // STICKY BUY BAR — Auto-hide when order form is in view
+  // STICKY BUY BAR — Auto-hide when submit button is in view
   // ═══════════════════════════════════════════
   function setupStickyBarObserver() {
-    if (!buySection || !stickyBuyBar) return;
+    if (!submitBtn || !stickyBuyBar) return;
 
-    // Use IntersectionObserver to detect when the buy section enters/leaves viewport
-    // We want to hide the sticky bar when the ORDER FORM (submit button area) is visible
-    // The rootMargin creates a trigger zone: hide when top of buy section reaches ~100px from bottom
+    // Observe the SUBMIT BUTTON specifically (not the entire tall #buy section)
+    // This way the banner hides only when the actual "Buy Now" button area is on screen
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          // Buy section is entering the viewport from bottom — hide sticky bar
+          // Submit button entered viewport — hide sticky banner
           stickyBuyBar.classList.add('is-hidden');
         } else {
-          // Buy section is leaving the viewport — show sticky bar
-          // Check if it's leaving from top (scrolled past) or bottom (scrolled up to it)
-          const rect = entry.boundingClientRect;
-          const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-          // If the top of buy section is above viewport bottom, user scrolled past it
-          // If the bottom of buy section is below viewport top, user scrolled up to it
-          // In both cases when not intersecting, we want to show the bar
+          // Submit button left viewport (scrolled up past form OR down past form) — show banner
           stickyBuyBar.classList.remove('is-hidden');
         }
       });
     }, {
-      root: null, // viewport
-      rootMargin: '0px 0px -100px 0px', // Trigger when buy section is ~100px from bottom of viewport
+      root: null,
+      // Trigger ~120px before submit button enters viewport (hides banner early enough)
+      rootMargin: '0px 0px 120px 0px',
       threshold: 0
     });
 
-    observer.observe(buySection);
+    observer.observe(submitBtn);
   }
 
   // ═══════════════════════════════════════════
